@@ -1,0 +1,98 @@
+{
+  "toolchain": {
+    "clarinet": "3.23.2",
+    "sdk": "3.23.2",
+    "vitest": "3.2.4",
+    "rendezvous": "1.0.3"
+  },
+  "sources": {
+    "contracts/pox-5/juice-sbtc-autoswap-v3.clar": "35225902499ed50b101844758d1070024d13e2379e5d057b17a8284dd8ad8b9f"
+  },
+  "test_files": [
+    {
+      "file": "tests/nov27/juice-sbtc-autoswap-v3.test.ts",
+      "status": "passed",
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "file": "tests/nov27/rendezvous.test.ts",
+      "status": "passed",
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "file": "tests/nov27/vault-lifecycle.test.ts",
+      "status": "passed",
+      "passed": 19,
+      "failed": 0
+    }
+  ],
+  "coverage": {
+    "vault": {
+      "source": "contracts/pox-5/juice-sbtc-autoswap-v3.clar",
+      "lines": {
+        "covered": 565,
+        "total": 600,
+        "percent": 94.17
+      },
+      "functions": {
+        "covered": 49,
+        "total": 49,
+        "percent": 100.0
+      },
+      "branches": {
+        "covered": 122,
+        "total": 164,
+        "percent": 74.39
+      },
+      "uncovered_functions": [],
+      "uncovered_lines": [
+        208,
+        268,
+        300,
+        306,
+        320,
+        329,
+        336,
+        364,
+        400,
+        445,
+        451,
+        505,
+        564,
+        610,
+        642,
+        671,
+        701,
+        732,
+        733,
+        809,
+        850,
+        874,
+        877,
+        881,
+        913,
+        966,
+        967,
+        973,
+        980,
+        986,
+        998,
+        1036,
+        1037,
+        1046,
+        1050
+      ]
+    }
+  },
+  "fuzz": {
+    "engine": "Rendezvous SDK strategyFor + fast-check with shrinking",
+    "seeds": [
+      20261126,
+      20261127
+    ],
+    "runs_per_property": 500,
+    "generated_cases": 3000
+  }
+}
