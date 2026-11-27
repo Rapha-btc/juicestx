@@ -1,0 +1,86 @@
+{
+  "urls": [
+    "https://stxer.xyz/simulations/mainnet/076d67b6ef12ca40c5fd1efb5e261b7b"
+  ],
+  "hashes": {
+    "swap-router-sbtc-stx-jing-v6-1": {
+      "sha256": "1836e36e65a88ab686b4f649de56c00c945def2fc0c66765980b705f6b9d1368",
+      "sha512_256": "c2bd7275426c16424638ab316aff91a5606ef92a4f6eb85b90a7a58958e9e11a"
+    },
+    "juice-sbtc-autoswap-v3": {
+      "sha256": "0773a686bc15881ee7b108150b26a48bfa4c8b5327412b7c824dc00bbe9b2871",
+      "sha512_256": "6a4f2e24fd9d05121d348ee9cb5596cee098c2a7fa86aa1aa86d4381f4505452",
+      "commit": "c9dd550"
+    },
+    "juice-sbtc-autoswap-v3@9e03379 (pre)": {
+      "sha256": "7cb573f45c65d46db11bde6b7be4c74e7287f9d057f2d912031921614499f5c9"
+    }
+  },
+  "passed": 160,
+  "total": 160,
+  "fails": [],
+  "notes": [
+    "live pool active vault at the fork: SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.juice-sbtc-autoswap",
+    "A: reward cycle u146 (current u148), tranche u2",
+    "A chunk: router print zest-ok true, zest-in 0, zest-out 0 (live pool u3 holds dust only)",
+    "B pre (u8): {\"ok\":{\"notification\":\"router-swap\",\"payload\":{\"amount\":\"u5000\",\"limit-price\":\"u23081301379388\",\"mid\":\"u23314445837766\",\"out\":\"u11568691\",\"unsold\":\"u0\"}}}; fix (u72): {\"ok\":{\"notification\":\"router-swap\",\"payload\":{\"amount\":\"u5000\",\"limit-price\":\"u23081301379388\",\"mid\":\"u23314445837766\",\"out\":\"u11568691\",\"unsold\":\"u0\"}}}; Zest on the live pool: pre zest-ok true in 0 out 0, fix zest-ok true in 0 out 0",
+    "D: capacity 857870 net sats, min-x 1000; vault sells gross 860587 (net 858869) so the market refunds min-x - 1 + rebate",
+    "D: jing-in 859586 of 860587 (Jing partial), rest 1001 sold on DLMM/Zest, vault sBTC outflow 860587",
+    "E: mid 23313494994455, mid-wad 428936116287088, router tick(mid) -780",
+    "E smart: zest-ok true, zest-in 20000, zest-out 46313579"
+  ],
+  "groups": {
+    "A preconditions": [
+      6,
+      6
+    ],
+    "A deploy": [
+      7,
+      7
+    ],
+    "A guards": [
+      6,
+      6
+    ],
+    "A upgrade: live pool -> v3 (real propose + confirm, notice clock aged)": [
+      6,
+      6
+    ],
+    "A fund via the real pool claim (PoX reward fixture)": [
+      13,
+      13
+    ],
+    "A liquidation: router v6-1, live Zest pool (dust only)": [
+      9,
+      9
+    ],
+    "A zest entries: pool admin only": [
+      12,
+      12
+    ],
+    "A trait-v2 splits through the live pool wrappers": [
+      15,
+      15
+    ],
+    "B-E deploy the driver + test copies": [
+      19,
+      19
+    ],
+    "B slack u8 vs u72: small router-swap, live Zest pool (dust bins)": [
+      5,
+      5
+    ],
+    "C #38: leftover after a chunk sale (pre: 3..8 window stuck; fix: <= 72 counts as empty)": [
+      34,
+      34
+    ],
+    "D router-swap allowance 2 x min-x: Jing partial with refund > min-x": [
+      9,
+      9
+    ],
+    "E Zest fills on pool u3 (fork-only LP band of STX bins above tick(mid))": [
+      19,
+      19
+    ]
+  }
+}
