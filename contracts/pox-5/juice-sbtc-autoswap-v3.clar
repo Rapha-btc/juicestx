@@ -17,7 +17,13 @@
 (define-constant ERR_SOME_FUNDS (err u16043))
 (define-constant ERR_COOLDOWN (err u16044))
 (define-constant ERR_BELOW_FLOOR (err u16047))
-(define-constant ROUTER_SLACK_SATS u8)
+;; Router rounding: each leg can land up to 2 sats under the limit (four legs,
+;; 8), plus the Zest walk on router v6-1: up to 32 bins, each rounding up to 2
+;; sats against the seller (64) (bounty mwofjt42 #5, Valiant Brio F-01).
+;; Also the dust line: a leftover at or under the slack can't be sold (a
+;; router sale needs more), so it counts as empty and rides into the next
+;; batch instead of holding it open until the recovery (bounty mwofjt42 #38).
+(define-constant ROUTER_SLACK_SATS u72)
 (define-constant ERR_OUT_OF_RANGE (err u16033))
 (define-constant ERR_SPLIT_MISMATCH (err u16040))
 (define-constant ERR_UPDATE_REQUIRED (err u16041))
@@ -25,8 +31,6 @@
 (define-constant PRICE_PRECISION u100000000)
 (define-constant DECIMAL_FACTOR u100)
 (define-constant BPS_PRECISION u10000)
-(define-constant JING_REBATE_DUST_SATS u51)
-(define-constant JING_TAKER_REBATE_MAX_BPS u70)
 
 (define-constant POOL .juice-pool-sbtc-signer)
 (define-constant SBTC_TOKEN 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
@@ -44,8 +48,6 @@
 (define-constant MAX_SLIPPAGE_BPS u1000)
 (define-constant MAX_DIA_BAND_BPS u5000)
 (define-constant MAX_CHUNK_SATS u100000000)
-
-(define-constant DUST_SATS u2)
 
 (define-constant MAX_COOLDOWN_BLOCKS u144)
 
@@ -228,7 +230,7 @@
   (let ((on-market (market-total)))
     (and
       (> on-market u0)
-      (<= (+ on-market (sbtc-balance)) DUST_SATS)
+      (<= (+ on-market (sbtc-balance)) ROUTER_SLACK_SATS)
       (is-ok (reclaim-core))
     )
     (asserts! (is-empty) ERR_SOME_FUNDS)
@@ -424,16 +426,11 @@
     (try! (check-amount amount))
     (try! (cooldown-tick))
     (let ((result (try! (as-contract?
+        ;; the market refunds the unfilled rest (under min-x), the rebate on it (at
+        ;; most 0.7% of min-x) and rebate rounding dust (at most 51 sats), and the
+        ;; router re-sells them: 2 x min-x covers it while min-x >= 52 (it is 1000)
         (
-          (with-ft SBTC_TOKEN ASSET_SBTC
-          (+ amount (get min-token-x mins) JING_REBATE_DUST_SATS
-            (/
-              (+ (* (get min-token-x mins) JING_TAKER_REBATE_MAX_BPS)
-                (- BPS_PRECISION u1)
-              )
-              BPS_PRECISION
-            ))
-        )
+          (with-ft SBTC_TOKEN ASSET_SBTC (+ amount (* u2 (get min-token-x mins))))
           (with-stx (var-get pyth-fee-budget))
         )
         (try! (contract-call? JING_ROUTER smart-swap-sbtc-for-stx amount limit
@@ -924,7 +921,7 @@
       get-current-cycle
     )))
     (and
-      (<= (sbtc-balance) DUST_SATS)
+      (<= (sbtc-balance) ROUTER_SLACK_SATS)
       (is-eq
         (contract-call?
           'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.markets-sbtc-stx-jing-v6-5
